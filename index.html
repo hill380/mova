@@ -1,113 +1,276 @@
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#000000">
-<title>Мова</title>
+<title>МОВА — учи украинский</title>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#000;--or:#ff7a00;--dim:#7a3a00;--card:#0d0d0d}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--bg);color:var(--or);font-family:'Press Start 2P','Courier New',monospace;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:16px;image-rendering:pixelated}
-h1{font-size:18px;margin:8px 0 4px;letter-spacing:2px}
-.stat{font-size:9px;color:var(--dim);margin-bottom:16px}
-.tabs{display:flex;gap:8px;margin-bottom:16px;width:100%;max-width:420px}
-.tabs button{flex:1}
-button{font-family:inherit;font-size:10px;background:var(--bg);color:var(--or);border:3px solid var(--or);padding:14px 8px;cursor:pointer;box-shadow:4px 4px 0 var(--dim)}
-button:active{transform:translate(4px,4px);box-shadow:none}
-button.on{background:var(--or);color:#000}
-.card{width:100%;max-width:420px;min-height:240px;background:var(--card);border:4px solid var(--or);box-shadow:6px 6px 0 var(--dim);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center;line-height:1.7;font-size:16px;cursor:pointer;word-break:break-word}
-.card small{font-size:8px;color:var(--dim);margin-bottom:14px}
-.hint{font-size:8px;color:var(--dim);margin-top:14px}
-.row{display:flex;gap:12px;width:100%;max-width:420px;margin-top:20px}
-.row button{flex:1}
-.no{border-color:#ff3b00;color:#ff3b00;box-shadow:4px 4px 0 #5a1500}
-.yes{background:var(--or);color:#000}
-input{width:100%;max-width:420px;font-family:inherit;font-size:12px;background:#000;color:var(--or);border:3px solid var(--or);padding:14px;margin-bottom:12px;outline:none}
-input::placeholder{color:var(--dim)}
-.list{width:100%;max-width:420px;margin-top:16px;font-size:9px;line-height:2.2}
-.item{display:flex;justify-content:space-between;align-items:center;border-bottom:2px dashed var(--dim);padding:6px 0}
-.item span{flex:1}
-.item button{padding:6px 10px;font-size:9px;box-shadow:none;border-width:2px}
-.hide{display:none}
+:root {
+  --bg: #050505;
+  --card: #101010;
+  --orange: #ff8a00;
+  --orange-light: #ffb347;
+  --orange-dark: #a94700;
+  --muted: #9a5520;
+  --text: #fff0dc;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body {
+  margin: 0; min-height: 100vh; padding: 22px 16px 40px;
+  display: flex; flex-direction: column; align-items: center;
+  background: radial-gradient(ellipse at top, #211006 0%, var(--bg) 55%);
+  color: var(--orange); font-family: "Press Start 2P", monospace;
+}
+h1 { font-size: clamp(20px, 5vw, 30px); letter-spacing: 4px; margin: 8px 0 12px; }
+.stat { color: var(--muted); font-size: 9px; line-height: 2; text-align: center; margin-bottom: 22px; }
+.tabs, .study, .add-panel { width: min(100%, 760px); }
+.tabs { display: flex; gap: 12px; margin-bottom: 22px; }
+button, input { font-family: inherit; }
+button {
+  color: var(--orange); background: #080808; border: 3px solid var(--orange);
+  padding: 14px 12px; font-size: 10px; cursor: pointer;
+  box-shadow: 4px 4px 0 var(--orange-dark);
+  transition: transform .08s, box-shadow .08s, background .15s;
+}
+button:active { transform: translate(3px,3px); box-shadow: 1px 1px 0 var(--orange-dark); }
+.tabs button { flex: 1; min-height: 52px; }
+button.on, .primary { background: var(--orange); color: #080808; }
+.card-frame {
+  width: 100%; padding: 9px;
+  background: repeating-conic-gradient(var(--orange) 0% 25%, var(--orange-dark) 0% 50%) 50% / 18px 18px;
+  box-shadow: 0 0 0 2px #2b1204, 8px 8px 0 #4b2108;
+  image-rendering: pixelated;
+}
+.card {
+  min-height: clamp(340px, 58vh, 560px); width: 100%;
+  padding: clamp(24px, 6vw, 54px);
+  background: var(--card); border: 3px solid #2c170b;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; cursor: pointer; overflow-wrap: anywhere;
+}
+.card-label { color: var(--muted); font-size: 11px; margin-bottom: 30px; }
+.word { color: var(--text); font-size: clamp(22px, 5.5vw, 42px); line-height: 1.8; }
+.hint { min-height: 32px; margin: 20px 0 8px; color: var(--muted); font-size: 9px; line-height: 1.8; text-align: center; }
+.speak-row { display: flex; justify-content: center; margin: 8px 0 20px; }
+.speak { min-width: 190px; font-size: 10px; }
+.answers { display: flex; gap: 14px; width: 100%; }
+.answers button { flex: 1; min-height: 58px; }
+.no { border-color: #e34c24; color: #ff7048; box-shadow: 4px 4px 0 #5b1c0c; }
+.yes { background: var(--orange); color: #080808; }
+input {
+  width: 100%; background: #080808; color: var(--text);
+  border: 3px solid var(--orange); padding: 17px 14px;
+  font-size: 11px; outline: none; margin-bottom: 12px;
+}
+input::placeholder { color: var(--muted); }
+.add-panel { margin-top: 4px; }
+.add-panel > button { width: 100%; min-height: 54px; }
+.list { width: 100%; margin-top: 24px; font-size: 9px; line-height: 2; }
+.item { display: flex; align-items: center; gap: 12px; padding: 12px 2px; border-bottom: 2px dashed #60300f; }
+.item span { flex: 1; overflow-wrap: anywhere; }
+.item button { padding: 9px 12px; font-size: 9px; box-shadow: none; }
+.hide { display: none !important; }
+.note { color: var(--muted); font-size: 8px; line-height: 1.8; text-align: center; margin-top: 22px; }
+@media (max-width: 420px) {
+  body { padding: 18px 12px 30px; }
+  .card-frame { padding: 7px; }
+  .card { min-height: 52vh; }
+  .answers { gap: 9px; }
+  .answers button { padding: 12px 6px; font-size: 8px; }
+}
 </style>
 </head>
 <body>
 <h1>МОВА</h1>
 <div class="stat" id="stat"></div>
+
 <div class="tabs">
   <button id="tStudy" class="on">УЧИТЬ</button>
   <button id="tAdd">СЛОВА</button>
 </div>
 
-<div id="study">
-  <div class="card" id="card"></div>
-  <div class="hint" id="hint">нажми на карточку</div>
-  <div class="row hide" id="answers">
+<main class="study" id="study">
+  <div class="card-frame">
+    <div class="card" id="card" role="button" tabindex="0" aria-label="Перевернуть карточку">
+      <div class="card-label" id="cardLabel">РУССКИЙ</div>
+      <div class="word" id="word">Привет</div>
+    </div>
+  </div>
+  <div class="hint" id="hint">Нажми на карточку, чтобы увидеть перевод</div>
+  <div class="speak-row">
+    <button class="speak" id="speakBtn">▶ СЛУШАТЬ</button>
+  </div>
+  <div class="answers hide" id="answers">
     <button class="no" id="bNo">НЕ ЗНАЮ</button>
     <button class="yes" id="bYes">ЗНАЮ</button>
   </div>
-</div>
+</main>
 
-<div id="add" class="hide" style="width:100%;max-width:420px">
-  <input id="ru" placeholder="по-русски" autocomplete="off">
-  <input id="uk" placeholder="українською" autocomplete="off">
-  <button id="bAdd" style="width:100%">ДОБАВИТЬ</button>
+<section class="add-panel hide" id="add">
+  <input id="ru" placeholder="Слово по-русски" autocomplete="off">
+  <input id="uk" placeholder="Слово українською" autocomplete="off">
+  <button id="bAdd" class="primary">+ ДОБАВИТЬ СЛОВО</button>
   <div class="list" id="list"></div>
-</div>
+</section>
+<div class="note">УЧИ ПО ОДНОМУ СЛОВУ — КАЖДЫЙ ДЕНЬ</div>
 
 <script>
-const DAY=86400000;
-const STEPS=[0,1,3,7,16,35]; // дни между повторами
-let cards=JSON.parse(localStorage.getItem('mova')||'null')||[
-  ['привет','привіт'],['спасибо','дякую'],['пожалуйста','будь ласка'],
-  ['да','так'],['нет','ні'],['хорошо','добре'],['дом','дім'],
-  ['вода','вода'],['хлеб','хліб'],['друг','друг'],['девушка','дівчина'],
-  ['сегодня','сьогодні'],['завтра','завтра'],['вчера','вчора'],['я люблю тебя','я люблю тебе']
-].map(([ru,uk])=>({ru,uk,lvl:0,due:0}));
-const save=()=>localStorage.setItem('mova',JSON.stringify(cards));
-const $=id=>document.getElementById(id);
-let cur=null,flipped=false;
+const DAY = 86400000;
+const STEPS = [0, 1, 3, 7, 16, 35];
 
-function pick(){
-  const now=Date.now();
-  const due=cards.filter(c=>c.due<=now);
-  cur=due.length?due[Math.floor(Math.random()*due.length)]:null;
-  flipped=false;render();
-}
-function render(){
-  const now=Date.now();
-  $('stat').textContent='К ПОВТОРУ: '+cards.filter(c=>c.due<=now).length+' / ВСЕГО: '+cards.length;
-  const card=$('card');
-  if(!cur){card.innerHTML='<small>ГОТОВО</small>на сегодня всё!';$('hint').textContent='возвращайся позже';$('answers').classList.add('hide');return}
-  if(!flipped){card.innerHTML='<small>RU</small>'+esc(cur.ru);$('hint').textContent='нажми на карточку';$('answers').classList.add('hide')}
-  else{card.innerHTML='<small>UA</small>'+esc(cur.uk);$('hint').textContent='';$('answers').classList.remove('hide')}
-}
-function esc(s){return s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}
-$('card').onclick=()=>{if(cur&&!flipped){flipped=true;render()}};
-$('bYes').onclick=()=>{cur.lvl=Math.min(cur.lvl+1,STEPS.length-1);cur.due=Date.now()+STEPS[cur.lvl]*DAY;save();pick()};
-$('bNo').onclick=()=>{cur.lvl=0;cur.due=Date.now()+60000;save();pick()};
+const starterWords = [
+  ["привет","привіт"],["спасибо","дякую"],["пожалуйста","будь ласка"],
+  ["да","так"],["нет","ні"],["хорошо","добре"],["плохо","погано"],
+  ["дом","дім"],["вода","вода"],["хлеб","хліб"],["друг","друг"],
+  ["девушка","дівчина"],["сегодня","сьогодні"],["завтра","завтра"],
+  ["вчера","вчора"],["семья","сім'я"],["мама","мама"],["папа","тато"],
+  ["брат","брат"],["сестра","сестра"],["ребёнок","дитина"],
+  ["человек","людина"],["люди","люди"],["имя","ім'я"],
+  ["город","місто"],["улица","вулиця"],["магазин","магазин"],
+  ["школа","школа"],["книга","книга"],["слово","слово"],
+  ["язык","мова"],["работа","робота"],["время","час"],
+  ["день","день"],["ночь","ніч"],["утро","ранок"],
+  ["вечер","вечір"],["еда","їжа"],["яблоко","яблуко"],
+  ["молоко","молоко"],["мясо","м'ясо"],["рыба","риба"],
+  ["кофе","кава"],["чай","чай"],["соль","сіль"],
+  ["сахар","цукор"],["большой","великий"],["маленький","маленький"],
+  ["красивый","гарний"],["новый","новий"],["старый","старий"],
+  ["быстрый","швидкий"],["медленный","повільний"],
+  ["говорить","говорити"],["слушать","слухати"],["читать","читати"],
+  ["писать","писати"],["учиться","вчитися"],["понимать","розуміти"],
+  ["знать","знати"],["любить","любити"],["хотеть","хотіти"],
+  ["идти","йти"],["смотреть","дивитися"],["помогать","допомагати"],
+  ["путешествие","подорож"],["вокзал","вокзал"],["поезд","поїзд"],
+  ["автобус","автобус"],["билет","квиток"],["встреча","зустріч"],
+  ["погода","погода"],["солнце","сонце"],["дождь","дощ"],
+  ["холодно","холодно"],["тепло","тепло"],["лево","ліворуч"],
+  ["право","праворуч"],["здесь","тут"],["там","там"]
+];
 
-function renderList(){
-  $('list').innerHTML=cards.map((c,i)=>'<div class="item"><span>'+esc(c.ru)+' → '+esc(c.uk)+'</span><button data-i="'+i+'">X</button></div>').join('');
-  document.querySelectorAll('#list button').forEach(b=>b.onclick=()=>{cards.splice(+b.dataset.i,1);save();renderList();render()});
+let stored = [];
+try { stored = JSON.parse(localStorage.getItem("mova") || "[]"); } catch (_) {}
+if (!Array.isArray(stored)) stored = [];
+let cards = stored.map(c => ({...c, lvl: Number(c.lvl) || 0, due: Number(c.due) || 0}));
+const known = new Set(cards.map(c => (c.ru || "").trim().toLowerCase()));
+starterWords.forEach(([ru, uk]) => {
+  if (!known.has(ru.toLowerCase())) cards.push({ru, uk, lvl: 0, due: 0});
+});
+const save = () => localStorage.setItem("mova", JSON.stringify(cards));
+save();
+
+const $ = id => document.getElementById(id);
+let cur = null;
+let flipped = false;
+
+function pick() {
+  const due = cards.filter(c => c.due <= Date.now());
+  cur = due.length ? due[Math.floor(Math.random() * due.length)] : null;
+  flipped = false;
+  render();
 }
-$('bAdd').onclick=()=>{
-  const ru=$('ru').value.trim(),uk=$('uk').value.trim();
-  if(!ru||!uk)return;
-  cards.push({ru,uk,lvl:0,due:0});save();
-  $('ru').value='';$('uk').value='';renderList();pick();
+function render() {
+  const dueCount = cards.filter(c => c.due <= Date.now()).length;
+  $("stat").textContent = `К ПОВТОРУ: ${dueCount}  /  ВСЕГО: ${cards.length}`;
+  $("answers").classList.toggle("hide", !cur || !flipped);
+  $("speakBtn").classList.toggle("hide", !cur);
+  $("card").style.cursor = cur ? "pointer" : "default";
+
+  if (!cur) {
+    $("cardLabel").textContent = "ГОТОВО";
+    $("word").textContent = "На сегодня всё!";
+    $("hint").textContent = "Возвращайся позже — новые слова будут ждать.";
+    return;
+  }
+  $("cardLabel").textContent = flipped ? "УКРАЇНСЬКОЮ" : "ПО-РУССКИ";
+  $("word").textContent = flipped ? cur.uk : cur.ru;
+  $("hint").textContent = flipped ? "Послушай произношение и оцени себя" : "Нажми на карточку, чтобы увидеть перевод";
+  $("speakBtn").textContent = flipped ? "▶ СЛУШАТЬ УКРАЇНСКОЮ" : "▶ СЛУШАТЬ ПО-РУССКИ";
+}
+function flip() {
+  if (!cur) return;
+  flipped = !flipped;
+  render();
+}
+$("card").addEventListener("click", flip);
+$("card").addEventListener("keydown", e => {
+  if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip(); }
+});
+
+$("speakBtn").addEventListener("click", () => {
+  if (!cur) return;
+  if (!("speechSynthesis" in window)) {
+    $("hint").textContent = "Озвучивание не поддерживается этим браузером.";
+    return;
+  }
+  speechSynthesis.cancel();
+  const utterance = new SpeechSynthesisUtterance(flipped ? cur.uk : cur.ru);
+  utterance.lang = flipped ? "uk-UA" : "ru-RU";
+  utterance.rate = 0.85;
+  speechSynthesis.speak(utterance);
+});
+
+$("bYes").onclick = () => {
+  if (!cur) return;
+  cur.lvl = Math.min(cur.lvl + 1, STEPS.length - 1);
+  cur.due = Date.now() + STEPS[cur.lvl] * DAY;
+  save(); pick();
 };
-function tab(s){
-  $('study').classList.toggle('hide',s!=='study');
-  $('add').classList.toggle('hide',s!=='add');
-  $('tStudy').classList.toggle('on',s==='study');
-  $('tAdd').classList.toggle('on',s==='add');
-  if(s==='add')renderList();else pick();
+$("bNo").onclick = () => {
+  if (!cur) return;
+  cur.lvl = 0;
+  cur.due = Date.now() + 60000;
+  save(); pick();
+};
+
+function renderList() {
+  $("list").replaceChildren();
+  cards.forEach((c, i) => {
+    const row = document.createElement("div");
+    row.className = "item";
+    const label = document.createElement("span");
+    label.textContent = `${c.ru} → ${c.uk}`;
+    const speak = document.createElement("button");
+    speak.textContent = "▶";
+    speak.setAttribute("aria-label", `Послушать: ${c.uk}`);
+    speak.onclick = () => {
+      if (!("speechSynthesis" in window)) return;
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(c.uk);
+      u.lang = "uk-UA"; u.rate = 0.85; speechSynthesis.speak(u);
+    };
+    const remove = document.createElement("button");
+    remove.textContent = "X";
+    remove.setAttribute("aria-label", `Удалить ${c.ru}`);
+    remove.onclick = () => { cards.splice(i, 1); save(); renderList(); render(); };
+    row.append(label, speak, remove);
+    $("list").append(row);
+  });
 }
-$('tStudy').onclick=()=>tab('study');
-$('tAdd').onclick=()=>tab('add');
+$("bAdd").onclick = () => {
+  const ru = $("ru").value.trim();
+  const uk = $("uk").value.trim();
+  if (!ru || !uk) return;
+  if (cards.some(c => c.ru.toLowerCase() === ru.toLowerCase())) {
+    $("hint").textContent = "Такое русское слово уже есть в словаре.";
+    return;
+  }
+  cards.push({ru, uk, lvl: 0, due: 0});
+  save();
+  $("ru").value = ""; $("uk").value = "";
+  renderList(); pick();
+};
+function tab(name) {
+  $("study").classList.toggle("hide", name !== "study");
+  $("add").classList.toggle("hide", name !== "add");
+  $("tStudy").classList.toggle("on", name === "study");
+  $("tAdd").classList.toggle("on", name === "add");
+  if (name === "add") renderList(); else pick();
+}
+$("tStudy").onclick = () => tab("study");
+$("tAdd").onclick = () => tab("add");
 pick();
 </script>
 </body>
