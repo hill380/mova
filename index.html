@@ -27,7 +27,9 @@ h1 { font-size: clamp(20px, 5vw, 30px); letter-spacing: 4px; margin: 8px 0 12px;
 .stat { color: var(--muted); font-size: 9px; line-height: 2; text-align: center; margin-bottom: 22px; }
 .tabs, .study, .add-panel { width: min(100%, 760px); }
 .tabs { display: flex; gap: 12px; margin-bottom: 22px; }
-button, input { font-family: inherit; }
+button, input {
+  font-family: inherit;
+}
 button {
   color: var(--orange); background: #080808; border: 3px solid var(--orange);
   padding: 14px 12px; font-size: 10px; cursor: pointer;
@@ -80,6 +82,19 @@ input::placeholder { color: var(--muted); }
   .answers { gap: 9px; }
   .answers button { padding: 12px 6px; font-size: 8px; }
 }
+
+.reading{width:min(100%,760px)}
+.reading-paper{position:relative;background:#101010;border:3px solid #3a210f;box-shadow:inset 0 0 0 2px #1c120b,6px 6px 0 #4b2108;padding:clamp(20px,5vw,36px);min-height:300px}
+.reading-kicker{font-size:9px;color:var(--muted);margin-bottom:20px}
+.reading-title{font-size:clamp(14px,3vw,18px);color:var(--orange-light);line-height:1.8;margin:0 0 18px}
+.reading-text{font-family:Arial,sans-serif;font-size:clamp(19px,4.7vw,24px);line-height:1.85;color:#fff0dc;user-select:text;-webkit-user-select:text}
+.reading-actions{display:flex;gap:12px;margin-top:18px}
+.reading-actions button{flex:1;min-height:54px;font-size:9px}
+.reading-tip{font-size:8px;line-height:1.9;color:var(--muted);text-align:center;margin:16px 0}
+.translation-overlay{position:fixed;z-index:9999;display:none;max-width:min(90vw,520px);padding:9px 12px;background:#20150d;color:#fff0dc;border:2px solid var(--orange);box-shadow:4px 4px 0 #7b3908;border-radius:3px;font:bold 15px/1.45 Arial,sans-serif;pointer-events:none}
+.translation-overlay small{display:block;color:#ffb15a;font:8px "Press Start 2P",monospace;margin-bottom:6px}
+@media(max-width:420px){.tabs{gap:6px}.tabs button{font-size:8px;padding:10px 4px}}
+
 </style>
 </head>
 <body>
@@ -89,6 +104,7 @@ input::placeholder { color: var(--muted); }
 <div class="tabs">
   <button id="tStudy" class="on">УЧИТЬ</button>
   <button id="tAdd">СЛОВА</button>
+  <button id="tRead">ЧИТАТЬ</button>
 </div>
 
 <main class="study" id="study">
@@ -114,6 +130,20 @@ input::placeholder { color: var(--muted); }
   <button id="bAdd" class="primary">+ ДОБАВИТЬ СЛОВО</button>
   <div class="list" id="list"></div>
 </section>
+<section class="reading hide" id="reading">
+  <div class="reading-paper">
+    <div class="reading-kicker">ТЕКСТ ДЛЯ ЧТЕНИЯ · УКРАЇНСЬКОЮ</div>
+    <h2 class="reading-title" id="readingTitle">Мій день</h2>
+    <div class="reading-text" id="readingText"></div>
+  </div>
+  <div class="reading-tip">Зажми текст и выдели фрагмент маркерами — перевод появится поверх выделения.</div>
+  <div class="reading-actions">
+    <button id="readAloud">▶ СЛУШАТЬ ТЕКСТ</button>
+    <button class="primary" id="regenerate">↻ НОВЫЙ ТЕКСТ</button>
+  </div>
+  <div class="hint" id="readHint">Текст составляется из слов твоего словаря.</div>
+</section>
+<div class="translation-overlay" id="translation"><small>ПЕРЕВОД</small><span id="translationValue"></span></div>
 <div class="note">УЧИ ПО ОДНОМУ СЛОВУ — КАЖДЫЙ ДЕНЬ</div>
 
 <script>
@@ -271,6 +301,76 @@ function tab(name) {
 $("tStudy").onclick = () => tab("study");
 $("tAdd").onclick = () => tab("add");
 pick();
+
+/* Режим чтения: короткие тексты собираются из слов личного словаря. */
+function dictWord(uk){return cards.find(c=>(c.uk||"").toLowerCase()===uk)||null}
+function pickDict(options){const found=options.map(dictWord).filter(Boolean);return found.length?found[Math.floor(Math.random()*found.length)]:null}
+function generateReading(){
+  const nounGroups=[["дім","місто","школа","магазин"],["книга","слово","мова"],["друг","брат","сестра"],["кава","чай","вода"],["яблуко","хліб","риба"]];
+  const verbGroups=[["читати","слухати","писати","вчитися"],["говорити","розуміти","знати"],["дивитися","допомагати"]];
+  const a=pickDict(nounGroups[Math.floor(Math.random()*nounGroups.length)]);
+  const b=pickDict(nounGroups[Math.floor(Math.random()*nounGroups.length)]);
+  const v=pickDict(verbGroups[Math.floor(Math.random()*verbGroups.length)]);
+  const place=pickDict(["місто","школа","магазин","дім"]);
+  const adjectives=["великий","маленький","гарний","новий"].map(dictWord).filter(Boolean);
+  const adj=adjectives.length?adjectives[Math.floor(Math.random()*adjectives.length)]:null;
+  const lines=[];
+  if(a) lines.push(`У мене є ${a.uk}.`);
+  if(v&&b) lines.push(`Я люблю ${v.uk} ${b.uk}.`);
+  else if(v) lines.push(`Я люблю ${v.uk}.`);
+  if(place) lines.push(`Сьогодні я йду до ${place.uk}.`);
+  if(adj&&a) lines.push(`Це ${adj.uk} ${a.uk}.`);
+  if(!lines.length) lines.push("Привіт! Дякую! Добре!");
+  lines.sort(()=>Math.random()-.5);
+  const titles=["Мій день","Нова історія","Маленька пригода","Мова щодня"];
+  $("readingTitle").textContent=titles[Math.floor(Math.random()*titles.length)];
+  $("readingText").textContent=lines.join(" ");
+  $("translation").style.display="none";
+  $("readHint").textContent="Текст составлен из слов твоего словаря.";
+}
+function translateSelected(text){
+  const words=text.trim().toLowerCase().match(/[а-яіїєґ'’-]+|[.,!?;:]/gi)||[];
+  return words.map(w=>{
+    if(/[.,!?;:]/.test(w))return w;
+    const c=cards.find(x=>(x.uk||"").trim().toLowerCase()===w);
+    return c?c.ru:w;
+  }).join(" ");
+}
+function showReadingTranslation(){
+  const sel=window.getSelection();
+  const box=$("readingText"),overlay=$("translation");
+  if(!sel||sel.isCollapsed||!sel.toString().trim()||!box.contains(sel.anchorNode)){overlay.style.display="none";return}
+  const rect=sel.getRangeAt(0).getBoundingClientRect();
+  const value=translateSelected(sel.toString());
+  $("translationValue").textContent=value;
+  overlay.style.display="block";
+  const w=Math.min(overlay.offsetWidth,innerWidth-16);
+  overlay.style.left=Math.max(8,Math.min(rect.left+(rect.width-w)/2,innerWidth-w-8))+"px";
+  let top=rect.top+(rect.height-overlay.offsetHeight)/2;
+  if(top<8)top=Math.min(innerHeight-overlay.offsetHeight-8,rect.bottom+8);
+  overlay.style.top=Math.max(8,top)+"px";
+}
+$("regenerate").onclick=generateReading;
+$("readAloud").onclick=()=>speak($("readingText").textContent,"uk-UA");
+document.addEventListener("selectionchange",()=>setTimeout(showReadingTranslation,80));
+window.addEventListener("scroll",showReadingTranslation,{passive:true});
+window.addEventListener("resize",showReadingTranslation);
+$("readingText").addEventListener("touchend",()=>setTimeout(showReadingTranslation,100));
+
+/* Подключаем третью вкладку к существующей навигации. */
+const oldTab=tab;
+tab=function(name){
+  if(name==="reading"){
+    $("study").classList.add("hide");$("add").classList.add("hide");$("reading").classList.remove("hide");
+    $("tStudy").classList.remove("on");$("tAdd").classList.remove("on");$("tRead").classList.add("on");
+    $("translation").style.display="none";return;
+  }
+  $("reading").classList.add("hide");$("tRead").classList.remove("on");
+  oldTab(name);
+};
+$("tRead").onclick=()=>tab("reading");
+generateReading();
+
 </script>
 </body>
 </html>
