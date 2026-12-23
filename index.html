@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#000000">
+<title>Мова</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#000;--or:#ff7a00;--dim:#7a3a00;--card:#0d0d0d}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--or);font-family:'Press Start 2P','Courier New',monospace;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:16px;image-rendering:pixelated}
+h1{font-size:18px;margin:8px 0 4px;letter-spacing:2px}
+.stat{font-size:9px;color:var(--dim);margin-bottom:16px}
+.tabs{display:flex;gap:8px;margin-bottom:16px;width:100%;max-width:420px}
+.tabs button{flex:1}
+button{font-family:inherit;font-size:10px;background:var(--bg);color:var(--or);border:3px solid var(--or);padding:14px 8px;cursor:pointer;box-shadow:4px 4px 0 var(--dim)}
+button:active{transform:translate(4px,4px);box-shadow:none}
+button.on{background:var(--or);color:#000}
+.card{width:100%;max-width:420px;min-height:240px;background:var(--card);border:4px solid var(--or);box-shadow:6px 6px 0 var(--dim);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center;line-height:1.7;font-size:16px;cursor:pointer;word-break:break-word}
+.card small{font-size:8px;color:var(--dim);margin-bottom:14px}
+.hint{font-size:8px;color:var(--dim);margin-top:14px}
+.row{display:flex;gap:12px;width:100%;max-width:420px;margin-top:20px}
+.row button{flex:1}
+.no{border-color:#ff3b00;color:#ff3b00;box-shadow:4px 4px 0 #5a1500}
+.yes{background:var(--or);color:#000}
+input{width:100%;max-width:420px;font-family:inherit;font-size:12px;background:#000;color:var(--or);border:3px solid var(--or);padding:14px;margin-bottom:12px;outline:none}
+input::placeholder{color:var(--dim)}
+.list{width:100%;max-width:420px;margin-top:16px;font-size:9px;line-height:2.2}
+.item{display:flex;justify-content:space-between;align-items:center;border-bottom:2px dashed var(--dim);padding:6px 0}
+.item span{flex:1}
+.item button{padding:6px 10px;font-size:9px;box-shadow:none;border-width:2px}
+.hide{display:none}
+</style>
+</head>
+<body>
+<h1>МОВА</h1>
+<div class="stat" id="stat"></div>
+<div class="tabs">
+  <button id="tStudy" class="on">УЧИТЬ</button>
+  <button id="tAdd">СЛОВА</button>
+</div>
+
+<div id="study">
+  <div class="card" id="card"></div>
+  <div class="hint" id="hint">нажми на карточку</div>
+  <div class="row hide" id="answers">
+    <button class="no" id="bNo">НЕ ЗНАЮ</button>
+    <button class="yes" id="bYes">ЗНАЮ</button>
+  </div>
+</div>
+
+<div id="add" class="hide" style="width:100%;max-width:420px">
+  <input id="ru" placeholder="по-русски" autocomplete="off">
+  <input id="uk" placeholder="українською" autocomplete="off">
+  <button id="bAdd" style="width:100%">ДОБАВИТЬ</button>
+  <div class="list" id="list"></div>
+</div>
+
+<script>
+const DAY=86400000;
+const STEPS=[0,1,3,7,16,35]; // дни между повторами
+let cards=JSON.parse(localStorage.getItem('mova')||'null')||[
+  ['привет','привіт'],['спасибо','дякую'],['пожалуйста','будь ласка'],
+  ['да','так'],['нет','ні'],['хорошо','добре'],['дом','дім'],
+  ['вода','вода'],['хлеб','хліб'],['друг','друг'],['девушка','дівчина'],
+  ['сегодня','сьогодні'],['завтра','завтра'],['вчера','вчора'],['я люблю тебя','я люблю тебе']
+].map(([ru,uk])=>({ru,uk,lvl:0,due:0}));
+const save=()=>localStorage.setItem('mova',JSON.stringify(cards));
+const $=id=>document.getElementById(id);
+let cur=null,flipped=false;
+
+function pick(){
+  const now=Date.now();
+  const due=cards.filter(c=>c.due<=now);
+  cur=due.length?due[Math.floor(Math.random()*due.length)]:null;
+  flipped=false;render();
+}
+function render(){
+  const now=Date.now();
+  $('stat').textContent='К ПОВТОРУ: '+cards.filter(c=>c.due<=now).length+' / ВСЕГО: '+cards.length;
+  const card=$('card');
+  if(!cur){card.innerHTML='<small>ГОТОВО</small>на сегодня всё!';$('hint').textContent='возвращайся позже';$('answers').classList.add('hide');return}
+  if(!flipped){card.innerHTML='<small>RU</small>'+esc(cur.ru);$('hint').textContent='нажми на карточку';$('answers').classList.add('hide')}
+  else{card.innerHTML='<small>UA</small>'+esc(cur.uk);$('hint').textContent='';$('answers').classList.remove('hide')}
+}
+function esc(s){return s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}
+$('card').onclick=()=>{if(cur&&!flipped){flipped=true;render()}};
+$('bYes').onclick=()=>{cur.lvl=Math.min(cur.lvl+1,STEPS.length-1);cur.due=Date.now()+STEPS[cur.lvl]*DAY;save();pick()};
+$('bNo').onclick=()=>{cur.lvl=0;cur.due=Date.now()+60000;save();pick()};
+
+function renderList(){
+  $('list').innerHTML=cards.map((c,i)=>'<div class="item"><span>'+esc(c.ru)+' → '+esc(c.uk)+'</span><button data-i="'+i+'">X</button></div>').join('');
+  document.querySelectorAll('#list button').forEach(b=>b.onclick=()=>{cards.splice(+b.dataset.i,1);save();renderList();render()});
+}
+$('bAdd').onclick=()=>{
+  const ru=$('ru').value.trim(),uk=$('uk').value.trim();
+  if(!ru||!uk)return;
+  cards.push({ru,uk,lvl:0,due:0});save();
+  $('ru').value='';$('uk').value='';renderList();pick();
+};
+function tab(s){
+  $('study').classList.toggle('hide',s!=='study');
+  $('add').classList.toggle('hide',s!=='add');
+  $('tStudy').classList.toggle('on',s==='study');
+  $('tAdd').classList.toggle('on',s==='add');
+  if(s==='add')renderList();else pick();
+}
+$('tStudy').onclick=()=>tab('study');
+$('tAdd').onclick=()=>tab('add');
+pick();
+</script>
+</body>
+</html>
